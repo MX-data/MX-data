@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>代理商消耗查询看板 · 盟耀</title>
-<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
   :root{
     --bg:#f4f6fb; --card:#fff; --line:#e8ecf4; --ink:#1f2937; --ink2:#6b7280; --ink3:#9ca3af;
@@ -164,13 +163,28 @@
   <p class="foot" id="foot"></p>
 </div>
 
-<script src="data/data.js"></script>
 <script>
 (function(){
+  // 数据加载：先试 data/data.js（规范子目录），失败回退根目录 data.js（兼容已上传的文件）
+  function loadData(candidates, idx, done){
+    if(idx >= candidates.length){
+      document.addEventListener('DOMContentLoaded',function(){
+        var f=document.getElementById('foot');
+        if(f) f.textContent='数据文件未能加载，请确认 data.js 已上传。';
+      });
+      return;
+    }
+    var s=document.createElement('script');
+    s.src=candidates[idx++];
+    s.onload=function(){ window.DASHBOARD_DATA ? done() : loadData(candidates, idx, done); };
+    s.onerror=function(){ loadData(candidates, idx, done); };
+    document.head.appendChild(s);
+  }
+  function start(){
   var D = window.DASHBOARD_DATA;
   var $ = function(id){ return document.getElementById(id); };
   if(!D || !D.periods){
-    $('foot').textContent='数据文件 data/data.js 未能加载，请确认文件存在。';
+    $('foot').textContent='数据文件未能加载，请确认 data.js 已上传。';
     return;
   }
 
@@ -358,6 +372,8 @@
   document.querySelector('th[data-sort="cost"] .sortarrow').textContent='▼';
   refreshOptions();
   apply();
+  }
+  loadData(["data/data.js","data.js"], 0, start);
 })();
 </script>
 </body>
